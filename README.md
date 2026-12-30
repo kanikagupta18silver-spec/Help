@@ -3,8 +3,7 @@
 An interactive customer-conversion, charge, and profit diagnostic prototype for a 100% pure-vegetarian Indian dhaba. Combines a 30-item vegetarian menu with Bag-of-Words NLP and four classical machine learning models to estimate whether an entering customer will order, expected spend, and profit.
 
 ## Live Demo
-- **Interactive Studio:** [https://kanikagupta18silver-spec.github.io/Help/](https://kanikagupta18silver-spec.github.io/Help/)
-- **Streamlit App:** `app.py` (embeds the full-screen interactive studio)
+- **[Open Interactive Studio](https://hnrtuewmktt8byuyqbcxx7.streamlit.app/)** (hosted on Streamlit Community Cloud)
 
 ## Features
 - **30-Item Pure Veg Menu:** Organized across `Snacks`, `Chinese`, `South Indian`, `North Indian`, `Rotis`, and `Drinks` with per-item price and profit margin.
