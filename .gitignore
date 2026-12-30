@@ -1,0 +1,5 @@
+*.docx
+WIN_*.jpg
+WIN_*.mp4
+__pycache__/
+*.pyc
