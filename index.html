@@ -3,351 +3,464 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Masala Dosa Shop — Sales Diagnostic</title>
+  <title>Pure Veg Dhaba — ML &amp; NLP Customer Studio</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --card: #171a23;
-      --line: #272c3a;
-      --text: #eef1f7;
-      --muted: #9aa3b5;
-      --accent: #f59e0b;
-      --accent2: #10b981;
-      --danger: #ef4444;
+      --bg: #0a0f0d;
+      --panel: #121a16;
+      --line: #23332b;
+      --text: #f0fdf4;
+      --muted: #94a99d;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --cyan: #38bdf8;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif;
-      background: radial-gradient(circle at top right, #1f2433, var(--bg) 55%);
-      color: var(--text); min-height: 100vh; padding: 24px;
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; color: var(--text);
+      background:
+        radial-gradient(900px 500px at 90% -10%, rgba(16,185,129,.16), transparent 60%),
+        radial-gradient(700px 420px at -10% 10%, rgba(245,158,11,.13), transparent 55%),
+        var(--bg);
+      min-height: 100vh; padding: 20px;
     }
-    .wrap { max-width: 1080px; margin: 0 auto; }
+    .wrap { max-width: 1240px; margin: 0 auto; }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 16px;
+      gap: 12px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line);
     }
+    .title-row { display: flex; align-items: center; gap: 10px; }
+    .veg-dot {
+      width: 18px; height: 18px; border: 2px solid #22c55e; border-radius: 4px;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .veg-dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
     h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
-    .sub { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .btn, label.btn {
-      background: var(--card); color: var(--text); border: 1px solid var(--line);
-      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 0.88rem;
-      transition: border-color .15s, background .15s;
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 600;
+      padding: 5px 11px; border-radius: 99px; background: rgba(245,158,11,.14);
+      border: 1px solid rgba(245,158,11,.45); color: #fde68a;
     }
-    .btn:hover, label.btn:hover { border-color: var(--accent); background: #1e2330; }
-    .btn.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
-    input[type=file] { display: none; }
-    .banner {
-      display: none; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a; padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: 0.88rem;
-    }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .tag.real { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.5); color: #6ee7b7; }
+    .sub { color: var(--muted); font-size: 0.87rem; margin-top: 4px; }
+    .layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } }
     .card {
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
-      box-shadow: 0 8px 24px rgba(0,0,0,.22);
+      background: linear-gradient(180deg, rgba(22,32,27,.9), rgba(16,23,19,.97));
+      border: 1px solid var(--line); border-radius: 16px; padding: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.32); margin-bottom: 16px;
     }
-    .kpi-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-val { font-size: 1.6rem; font-weight: 700; margin-top: 6px; }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-    @media (max-width: 780px) { .two { grid-template-columns: 1fr; } }
-    h2 { margin: 0 0 12px; font-size: 1rem; color: #dbe2ef; }
-    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.86rem; }
-    .bar-name { width: 120px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bar-track { flex: 1; height: 12px; background: #0d1016; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #fbbf24); border-radius: 99px; }
-    .bar-fill.neg { background: linear-gradient(90deg, var(--danger), #f87171); }
-    .bar-fill.pos { background: linear-gradient(90deg, var(--accent2), #34d399); }
-    .bar-num { width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
-    ul.actions { margin: 0; padding-left: 18px; line-height: 1.55; color: #e2e8f0; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
-    .thresholds { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 10px; font-size: 0.84rem; color: var(--muted); }
-    .thresholds input {
-      width: 68px; background: #0d1016; border: 1px solid var(--line); color: var(--text);
-      padding: 4px 8px; border-radius: 6px; margin-left: 6px;
+    h2 { margin: 0 0 12px; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .tab {
+      font-size: 0.78rem; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line);
+      background: #0d1411; color: var(--muted); cursor: pointer; transition: all .15s;
     }
-    .table-wrap { overflow-x: auto; max-height: 260px; overflow-y: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
-    th { color: var(--muted); position: sticky; top: 0; background: var(--card); }
-    .bad { color: #fca5a5; }
-    svg.scatter { width: 100%; height: 220px; background: #0d1016; border: 1px solid var(--line); border-radius: 10px; }
+    .tab:hover { color: var(--text); border-color: var(--green); }
+    .tab.active { background: var(--green); color: #052e16; border-color: var(--green); font-weight: 700; }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; max-height: 290px; overflow-y: auto; padding-right: 4px; }
+    .item {
+      border: 1px solid var(--line); background: #0d1411; border-radius: 10px; padding: 9px 10px;
+      cursor: pointer; transition: all .15s; user-select: none;
+    }
+    .item:hover { border-color: var(--amber); transform: translateY(-1px); }
+    .item.active { border-color: var(--amber); background: rgba(245,158,11,.14); }
+    .item-name { font-size: 0.83rem; font-weight: 600; }
+    .item-meta { font-size: 0.73rem; color: var(--muted); margin-top: 3px; }
+    .selected-bar { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      font-size: 0.74rem; padding: 3px 9px; border-radius: 99px;
+      background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.4); color: #fde68a;
+    }
+    .sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .sliders { grid-template-columns: 1fr; } }
+    .field label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    .field label strong { color: var(--text); }
+    input[type=range] { width: 100%; accent-color: var(--green); }
+    textarea {
+      width: 100%; min-height: 70px; background: #0b110e; border: 1px solid var(--line);
+      color: var(--text); border-radius: 10px; padding: 10px; font: inherit; font-size: 0.87rem; resize: vertical;
+    }
+    textarea:focus { outline: none; border-color: var(--amber); }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip-btn, label.chip-btn {
+      font-size: 0.76rem; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--line);
+      background: #0d1411; color: #d1fae5; cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--amber); color: #fff; }
+    .verdict {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: #0c120f; margin-bottom: 14px;
+    }
+    .verdict.buy { border-color: rgba(16,185,129,.55); background: rgba(16,185,129,.1); }
+    .verdict.skip { border-color: rgba(239,68,68,.55); background: rgba(239,68,68,.1); }
+    .v-title { font-size: 1.35rem; font-weight: 800; }
+    .v-sub { color: var(--muted); font-size: 0.83rem; margin-top: 3px; }
+    .ring {
+      width: 78px; height: 78px; border-radius: 50%; display: grid; place-items: center;
+      font-weight: 800; font-size: 1.05rem; flex-shrink: 0;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #0c120f; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .kpi-l { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-v { font-size: 1.18rem; font-weight: 700; margin-top: 4px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.84rem; }
+    .bar-name { width: 145px; color: #d1fae5; }
+    .bar-track { flex: 1; height: 12px; background: #080c0a; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width .25s ease; }
+    .bar-num { width: 48px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .tokens { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tok { font-size: 0.76rem; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); }
+    .tok.pos { background: rgba(16,185,129,.15); border-color: rgba(16,185,129,.45); color: #6ee7b7; }
+    .tok.neg { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.45); color: #fca5a5; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    input[type=file] { display: none; }
+    .vec { font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; color: #cbd5e1; background: #080c0a; padding: 10px; border-radius: 10px; border: 1px solid var(--line); overflow-x: auto; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Masala Dosa Shop — Footfall &amp; Sales Diagnostic</h1>
-        <div class="sub">Client-side Ridge Regression &amp; Wait/Conversion Analyzer · Load your real <code>data.csv</code></div>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="title-row">
+        <span class="veg-dot" title="100% Pure Vegetarian"></span>
+        <h1>Pure Veg Indian Dhaba · ML &amp; NLP Studio</h1>
       </div>
-      <div class="controls">
-        <label class="btn primary">Upload data.csv<input id="fileInput" type="file" accept=".csv,text/csv" /></label>
-        <button id="demoBtn" class="btn">Preview UI (Fake Demo Only)</button>
-        <button id="clearBtn" class="btn">Clear</button>
-      </div>
-    </header>
-
-    <div id="demoBanner" class="banner">
-      ⚠️ <strong>UI PREVIEW ONLY:</strong> Showing temporary in-memory placeholder data — do NOT submit screenshots or numbers from this preview as real fieldwork. Upload your real <code>data.csv</code> to analyze.
+      <div class="sub">100% Veg Menu (Snacks, Chinese, South Indian, North Indian, Rotis &amp; Drinks) · BoW + Logistic + Naive Bayes + k-NN + Ridge</div>
     </div>
-
-    <div class="grid">
-      <div class="card"><div class="kpi-label">Valid Rows</div><div id="kpiRows" class="kpi-val">0</div></div>
-      <div class="card"><div class="kpi-label">Dosas Sold</div><div id="kpiSold" class="kpi-val">0</div></div>
-      <div class="card"><div class="kpi-label">Conversion Rate</div><div id="kpiConv" class="kpi-val">—</div></div>
-      <div class="card"><div class="kpi-label">Avg Wait Time</div><div id="kpiWait" class="kpi-val">—</div></div>
-      <div class="card"><div class="kpi-label">Model R² / MAE</div><div id="kpiModel" class="kpi-val">—</div></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <span id="modeBadge" class="tag">⚠️ SIMULATED SANDBOX (140 synthetic rows)</span>
+      <label class="chip-btn">Upload real data.csv<input id="csvFile" type="file" accept=".csv,text/csv"/></label>
     </div>
+  </header>
 
-    <div class="two">
+  <div class="layout">
+    <div>
       <div class="card">
-        <h2>Average Dosas Sold by Slot</h2>
-        <div id="slotBars" class="muted">Upload your real <code>data.csv</code> to see slot performance.</div>
+        <h2>
+          <span>1. Pure Veg Menu</span>
+          <span style="display:flex;gap:8px;align-items:center;">
+            <span id="basketMini" class="muted"></span>
+            <button id="clearOrder" class="chip-btn" style="padding:2px 8px;">Clear</button>
+          </span>
+        </h2>
+        <div id="catTabs" class="tabs"></div>
+        <div id="menu" class="menu-grid"></div>
+        <div id="selectedBar" class="selected-bar"></div>
       </div>
-      <div class="card">
-        <h2>Ridge Regression Drivers (Std. Impact)</h2>
-        <div id="coefBars" class="muted">Needs at least 10 valid rows to fit the model.</div>
-      </div>
-    </div>
 
-    <div class="two">
       <div class="card">
-        <h2>Footfall vs Dosas Sold</h2>
-        <svg id="scatter" class="scatter" viewBox="0 0 420 220" preserveAspectRatio="none"></svg>
+        <h2>2. Dhaba Conditions (Feature Vector)</h2>
+        <div class="sliders">
+          <div class="field"><label>Temperature (°C) <strong id="vTemp">29°C</strong></label><input id="temp" type="range" min="12" max="45" step="0.5" value="29"></div>
+          <div class="field"><label>Wait Time (min) <strong id="vWait">6 min</strong></label><input id="wait" type="range" min="1" max="25" step="0.5" value="6"></div>
+          <div class="field"><label>Cleanliness (1–5) <strong id="vClean">4.2</strong></label><input id="clean" type="range" min="1" max="5" step="0.1" value="4.2"></div>
+          <div class="field"><label>Luxury &amp; Seating (1–5) <strong id="vLux">3.5</strong></label><input id="lux" type="range" min="1" max="5" step="0.1" value="3.5"></div>
+          <div class="field"><label>Staff Behavior (1–5) <strong id="vBeh">4.3</strong></label><input id="beh" type="range" min="1" max="5" step="0.1" value="4.3"></div>
+        </div>
       </div>
+
       <div class="card">
-        <h2>Diagnosis &amp; Suggested Actions</h2>
-        <ul id="actions" class="actions"><li class="muted">Waiting for real CSV data.</li></ul>
-        <div class="thresholds">
-          <label>Min conversion %<input id="thrConv" type="number" step="1" value="8" /></label>
-          <label>Max wait (min)<input id="thrWait" type="number" step="0.5" value="8" /></label>
-          <label>Ridge λ<input id="thrLam" type="number" step="0.5" min="0" value="1" /></label>
+        <h2>3. Customer Opinion &amp; Behavior (Bag-of-Words NLP)</h2>
+        <textarea id="opinion" placeholder="Type customer opinion about food, hygiene, vibe...">clean tasty spicy friendly quick service</textarea>
+        <div class="presets">
+          <button class="chip-btn" data-op="clean tasty crispy spicy luxury ac cozy friendly fast" data-c="4.8" data-l="4.6" data-b="4.7" data-w="4" data-t="26">Family Dinner</button>
+          <button class="chip-btn" data-op="dirty smelly slow rude crowded expensive cold oily bad" data-c="1.5" data-l="1.4" data-b="1.8" data-w="18" data-t="39">Walk-out Risk</button>
+          <button class="chip-btn" data-op="hot fresh good tasty wait noisy small" data-c="3.2" data-l="2.5" data-b="3.6" data-w="10" data-t="33">Student Rush</button>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <h2>Loaded Data &amp; Skipped Bad Rows <span id="skipCount" class="bad"></span></h2>
-      <div id="skippedList" class="bad" style="font-size:0.82rem;margin-bottom:8px;"></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Date</th><th>Slot</th><th>Day</th><th>Price</th><th>Wait</th><th>Footfall</th><th>Sold</th><th>Weather</th><th>Notes</th></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
+    <div>
+      <div class="card">
+        <div id="verdictBox" class="verdict buy">
+          <div>
+            <div id="verdictTitle" class="v-title">LIKELY TO BUY</div>
+            <div id="verdictSub" class="v-sub">Ensemble of 3 classifiers + Ridge charge/profit</div>
+          </div>
+          <div id="probRing" class="ring">--%</div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-l">Model Charge (Ridge)</div><div id="kSpend" class="kpi-v">₹0</div></div>
+          <div class="kpi"><div class="kpi-l">Model Profit (Ridge)</div><div id="kProfit" class="kpi-v" style="color:var(--green)">₹0</div></div>
+          <div class="kpi"><div class="kpi-l">Basket Charge / Profit</div><div id="kBasket" class="kpi-v" style="color:var(--amber)">₹0 / ₹0</div></div>
+        </div>
+
+        <h2 style="margin-top:6px;">All Algorithms Compared (Buy Probability)</h2>
+        <div id="algoBars"></div>
+      </div>
+
+      <div class="card">
+        <h2>Bag-of-Words Tokens Detected</h2>
+        <div id="tokenChips" class="tokens"></div>
+      </div>
+
+      <div class="card">
+        <h2>Live Input Feature Vector</h2>
+        <div id="vecView" class="vec"></div>
       </div>
     </div>
   </div>
+</div>
 
 <script>
-const REQUIRED = ["date","slot","day_type","price_inr","wait_mins","footfall_passed","dosas_sold","weather"];
-const DEMO_CSV = `date,slot,day_type,price_inr,wait_mins,footfall_passed,dosas_sold,weather,notes
-2026-01-01,morning,weekday,60,4,50,8,clear,demo row
-2026-01-01,lunch,weekday,60,9,45,3,clear,demo row
-2026-01-01,evening,weekday,60,5,70,10,clear,demo row
-2026-01-01,night,weekday,60,11,40,2,clear,demo row
-2026-01-02,morning,weekday,60,4,55,9,clear,demo row
-2026-01-02,lunch,weekday,60,10,40,2,rain,demo row
-2026-01-02,evening,weekday,60,6,65,8,clear,demo row
-2026-01-02,night,weekday,60,12,35,1,rain,demo row
-2026-01-03,morning,weekend,65,5,80,12,clear,demo row
-2026-01-03,lunch,weekend,65,8,60,6,clear,demo row
-2026-01-03,evening,weekend,65,4,90,15,clear,demo row
-2026-01-03,badrow,weekend,abc,5,30,2,clear,bad demo row`;
+const MENU = [
+  // Snacks & Street Food
+  { cat: "Snacks", name: "French Fries", price: 80, cost: 30 },
+  { cat: "Snacks", name: "Soya Chaap", price: 140, cost: 62 },
+  { cat: "Snacks", name: "Veg Momos", price: 70, cost: 28 },
+  { cat: "Snacks", name: "Fried Momos", price: 90, cost: 36 },
+  { cat: "Snacks", name: "Paneer Momos", price: 110, cost: 48 },
+  { cat: "Snacks", name: "Paneer Tikka", price: 180, cost: 82 },
+  { cat: "Snacks", name: "Aloo Tikki", price: 60, cost: 24 },
+  { cat: "Snacks", name: "Pav Bhaji", price: 100, cost: 42 },
+  // Chinese (Veg)
+  { cat: "Chinese", name: "Veg Chow Mein", price: 90, cost: 35 },
+  { cat: "Chinese", name: "Veg Manchurian", price: 120, cost: 50 },
+  { cat: "Chinese", name: "Chilli Paneer", price: 160, cost: 72 },
+  // South Indian
+  { cat: "South Indian", name: "Plain Dosa", price: 60, cost: 24 },
+  { cat: "South Indian", name: "Masala Dosa", price: 80, cost: 34 },
+  { cat: "South Indian", name: "Mysore Masala Dosa", price: 100, cost: 42 },
+  { cat: "South Indian", name: "Rava Dosa", price: 95, cost: 39 },
+  // North Indian Sabzi & Combos
+  { cat: "North Indian", name: "Chole Bhature", price: 110, cost: 46 },
+  { cat: "North Indian", name: "Dal Chawal", price: 90, cost: 34 },
+  { cat: "North Indian", name: "Dal Makhani", price: 150, cost: 62 },
+  { cat: "North Indian", name: "Shahi Paneer", price: 170, cost: 76 },
+  { cat: "North Indian", name: "Kadai Paneer", price: 170, cost: 76 },
+  { cat: "North Indian", name: "Mix Veg Sabzi", price: 120, cost: 50 },
+  { cat: "North Indian", name: "Aloo Gobhi", price: 110, cost: 44 },
+  // Rotis & Breads
+  { cat: "Rotis", name: "Tandoori Roti", price: 18, cost: 6 },
+  { cat: "Rotis", name: "Butter Naan", price: 40, cost: 14 },
+  { cat: "Rotis", name: "Garlic Naan", price: 50, cost: 18 },
+  { cat: "Rotis", name: "Lachha Paratha", price: 45, cost: 16 },
+  // Drinks
+  { cat: "Drinks", name: "Masala Chai", price: 20, cost: 7 },
+  { cat: "Drinks", name: "Filter Coffee", price: 35, cost: 12 },
+  { cat: "Drinks", name: "Sweet Lassi", price: 50, cost: 20 },
+  { cat: "Drinks", name: "Cold Drink", price: 40, cost: 22 },
+];
+const CATS = ["All", "Snacks", "Chinese", "South Indian", "North Indian", "Rotis", "Drinks"];
+const POS = ["clean","hygienic","tasty","spicy","crispy","fresh","friendly","fast","ac","luxury","cozy","music","hot","good","love","recommend","quick"];
+const NEG = ["dirty","smelly","slow","rude","crowded","expensive","cold","burnt","noisy","bad","stale","wait","dusty","small","oily"];
+const VOCAB = [...POS, ...NEG];
 
-let currentRows = [], currentSkipped = [], isDemo = false;
+let activeCat = "All";
+const selected = new Set(["Chole Bhature", "Paneer Momos", "Sweet Lassi"]);
 
-function parseCSV(text) {
-  const clean = text.replace(/^\uFEFF/, "").trim();
-  if (!clean) return { rows: [], skipped: [{ line: 1, reason: "Empty file" }] };
-  const lines = clean.split(/\r?\n/);
-  const headers = lines[0].split(",").map(s => s.trim());
-  const missing = REQUIRED.filter(c => !headers.includes(c));
-  if (missing.length) return { rows: [], skipped: [{ line: 1, reason: "Missing columns: " + missing.join(", ") }] };
+function mulberry32(a){return function(){var t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;}}
+function tokens(txt){return (txt||"").toLowerCase().match(/[a-z]+/g)||[];}
+function bow(txt){const c={}; tokens(txt).forEach(w=>c[w]=(c[w]||0)+1); return VOCAB.map(w=>c[w]||0);}
+function feat(r){return [r.temp,r.clean,r.lux,r.beh,r.wait,...bow(r.opinion)];}
+function sig(z){return 1/(1+Math.exp(-Math.max(-25,Math.min(25,z))));}
 
-  const rows = [], skipped = [];
-  for (let i = 1; i < lines.length; i++) {
-    if (!lines[i].trim()) continue;
-    const cols = lines[i].split(",").map(s => s.trim());
-    const raw = {};
-    headers.forEach((h, idx) => raw[h] = cols[idx] ?? "");
-    const price = Number(raw.price_inr), wait = Number(raw.wait_mins);
-    const footfall = Number(raw.footfall_passed), sold = Number(raw.dosas_sold);
-    if ([price, wait, footfall, sold].some(n => !Number.isFinite(n))) {
-      skipped.push({ line: i + 1, reason: "Non-numeric value" }); continue;
+function genSandbox(n=140){
+  const rng=mulberry32(42), out=[];
+  for(let i=0;i<n;i++){
+    const temp=16+rng()*26, clean=1+rng()*4, lux=1+rng()*4, beh=1+rng()*4, wait=2+rng()*18;
+    const score=0.55*clean+0.35*lux+0.55*beh-0.15*wait-0.03*Math.max(0,temp-34)-2.3;
+    const chosen=[], main=score>=0?POS:NEG, other=score>=0?NEG:POS;
+    for(let k=0;k<1+Math.floor(rng()*3);k++) chosen.push(main[Math.floor(rng()*main.length)]);
+    if(rng()<0.25) chosen.push(other[Math.floor(rng()*other.length)]);
+    const bought=rng()<sig(score)?1:0;
+    let spend=0, profit=0;
+    if(bought){
+      const count=1+Math.floor(rng()*4);
+      for(let k=0;k<count;k++){const m=MENU[Math.floor(rng()*MENU.length)]; spend+=m.price; profit+=m.price-m.cost;}
     }
-    if (price <= 0 || wait < 0 || footfall < 0 || sold < 0) {
-      skipped.push({ line: i + 1, reason: "Negative or non-positive number" }); continue;
-    }
-    if (footfall > 0 && sold > footfall) {
-      skipped.push({ line: i + 1, reason: "dosas_sold exceeds footfall_passed" }); continue;
-    }
-    const dt = (raw.day_type || "").toLowerCase();
-    const w = (raw.weather || "").toLowerCase();
-    rows.push({
-      date: raw.date, slot: raw.slot || "unknown", day_type: dt || "unknown",
-      price_inr: price, wait_mins: wait, footfall_passed: Math.round(footfall),
-      dosas_sold: Math.round(sold), weather: w || "unknown", notes: raw.notes || "",
-      is_weekend: ["weekend","sat","sun","holiday"].includes(dt) ? 1 : 0,
-      is_rain: w.includes("rain") ? 1 : 0
-    });
+    out.push({temp,clean,lux,beh,wait,opinion:chosen.join(" "),bought,spend,profit});
   }
-  return { rows, skipped };
+  return out;
 }
 
-function solve(A, b) {
-  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
-  for (let c = 0; c < n; c++) {
-    let p = c;
-    for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
-    if (Math.abs(M[p][c]) < 1e-12) return null;
-    [M[c], M[p]] = [M[p], M[c]];
-    const d = M[c][c];
-    for (let j = c; j <= n; j++) M[c][j] /= d;
-    for (let r = 0; r < n; r++) if (r !== c) {
-      const f = M[r][c];
-      for (let j = c; j <= n; j++) M[r][j] -= f * M[c][j];
-    }
-  }
-  return M.map(r => r[n]);
+function stdize(X){
+  const n=X.length,d=X[0].length;
+  const mu=Array(d).fill(0).map((_,j)=>X.reduce((s,r)=>s+r[j],0)/n);
+  const sd=Array(d).fill(0).map((_,j)=>Math.sqrt(X.reduce((s,r)=>s+(r[j]-mu[j])**2,0)/n)||1);
+  return {Xs:X.map(r=>r.map((v,j)=>(v-mu[j])/sd[j])),mu,sd};
 }
-
-function fitRidge(rows, features, lam) {
-  const n = rows.length, k = features.length;
-  const y = rows.map(r => r.dosas_sold);
-  const ym = y.reduce((a, b) => a + b, 0) / n;
-  const yc = y.map(v => v - ym);
-  const xs = features.map(f => {
-    const vals = rows.map(r => r[f]);
-    const mu = vals.reduce((a, b) => a + b, 0) / n;
-    const sd = Math.sqrt(vals.reduce((a, b) => a + (b - mu) ** 2, 0) / n);
-    return vals.map(v => sd > 1e-12 ? (v - mu) / sd : 0);
+function fitLog(Xs,y){
+  const n=Xs.length,d=Xs[0].length,w=Array(d).fill(0); let b=0;
+  for(let e=0;e<220;e++){
+    const gw=Array(d).fill(0); let gb=0;
+    for(let i=0;i<n;i++){
+      const err=sig(w.reduce((s,wj,j)=>s+wj*Xs[i][j],b))-y[i];
+      for(let j=0;j<d;j++) gw[j]+=err*Xs[i][j];
+      gb+=err;
+    }
+    for(let j=0;j<d;j++) w[j]-=0.14*(gw[j]/n+0.02*w[j]);
+    b-=0.14*(gb/n);
+  }
+  return {w,b};
+}
+function fitNB(data){
+  const cc=[0,0],wc=[{},{}],tot=[0,0],V=new Set();
+  data.forEach(r=>{
+    const c=r.bought; cc[c]++;
+    const ts=[...tokens(r.opinion),(r.clean+r.beh-r.wait*0.3)>=4?"good_c":"poor_c"];
+    ts.forEach(t=>{V.add(t); wc[c][t]=(wc[c][t]||0)+1; tot[c]++;});
   });
-  const xtx = Array.from({ length: k }, (_, i) =>
-    Array.from({ length: k }, (_, j) =>
-      xs[i].reduce((s, _, r) => s + xs[i][r] * xs[j][r], 0) + (i === j ? lam : 0)
-    )
-  );
-  const xty = Array.from({ length: k }, (_, i) =>
-    xs[i].reduce((s, _, r) => s + xs[i][r] * yc[r], 0)
-  );
-  const w = solve(xtx, xty);
-  if (!w) return null;
-  const preds = rows.map((_, r) => ym + w.reduce((s, wi, i) => s + wi * xs[i][r], 0));
-  const ssRes = y.reduce((s, yi, r) => s + (yi - preds[r]) ** 2, 0);
-  const ssTot = y.reduce((s, yi) => s + (yi - ym) ** 2, 0);
-  const r2 = ssTot > 1e-12 ? 1 - ssRes / ssTot : 0;
-  const mae = y.reduce((s, yi, r) => s + Math.abs(yi - preds[r]), 0) / n;
-  return { coefs: Object.fromEntries(features.map((f, i) => [f, w[i]])), r2, mae };
+  return {cc,wc,tot,V:Math.max(1,V.size)};
+}
+function predNB(nb,r){
+  const n=nb.cc[0]+nb.cc[1], ts=[...tokens(r.opinion),(r.clean+r.beh-r.wait*0.3)>=4?"good_c":"poor_c"];
+  const lp=[0,1].map(c=>Math.log((nb.cc[c]+1)/(n+2))+ts.reduce((s,t)=>s+Math.log(((nb.wc[c][t]||0)+1)/(nb.tot[c]+nb.V)),0));
+  const m=Math.max(lp[0],lp[1]);
+  return Math.exp(lp[1]-m)/(Math.exp(lp[0]-m)+Math.exp(lp[1]-m));
+}
+function solve(A,b){
+  const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){
+    let p=c; for(let r=c+1;r<n;r++) if(Math.abs(M[r][c])>Math.abs(M[p][c])) p=r;
+    if(Math.abs(M[p][c])<1e-12) return Array(n).fill(0);
+    [M[c],M[p]]=[M[p],M[c]];
+    const d=M[c][c]; for(let j=c;j<=n;j++) M[c][j]/=d;
+    for(let r=0;r<n;r++) if(r!==c){const f=M[r][c]; for(let j=c;j<=n;j++) M[r][j]-=f*M[c][j];}
+  }
+  return M.map(r=>r[n]);
+}
+function fitRidge(Xs,y,lam=60){
+  const n=Xs.length,d=Xs[0].length,ym=y.reduce((a,b)=>a+b,0)/n,yc=y.map(v=>v-ym);
+  const xtx=Array(d).fill(0).map((_,i)=>Array(d).fill(0).map((__,j)=>Xs.reduce((s,r)=>s+r[i]*r[j],0)+(i===j?lam:0)));
+  const xty=Array(d).fill(0).map((_,i)=>Xs.reduce((s,r,idx)=>s+r[i]*yc[idx],0));
+  return {w:solve(xtx,xty),ym};
 }
 
-function render() {
-  const rows = currentRows, skipped = currentSkipped;
-  const thrConv = (Number(document.getElementById("thrConv").value) || 8) / 100;
-  const thrWait = Number(document.getElementById("thrWait").value) || 8;
-  const lam = Math.max(0, Number(document.getElementById("thrLam").value) || 1);
+let state=null;
+function train(data){
+  const X=data.map(feat),y=data.map(r=>r.bought),sp=data.map(r=>r.spend),pr=data.map(r=>r.profit);
+  const {Xs,mu,sd}=stdize(X);
+  state={data,Xs,mu,sd,y,sp,pr,log:fitLog(Xs,y),nb:fitNB(data),rSp:fitRidge(Xs,sp),rPr:fitRidge(Xs,pr)};
+}
 
-  document.getElementById("demoBanner").style.display = isDemo && rows.length ? "block" : "none";
-  document.getElementById("kpiRows").textContent = rows.length;
-  document.getElementById("skipCount").textContent = skipped.length ? `(${skipped.length} skipped)` : "";
-  document.getElementById("skippedList").innerHTML = skipped.map(s => `Line ${s.line}: ${s.reason}`).join(" · ");
+function renderTabs(){
+  const box=document.getElementById("catTabs");
+  box.innerHTML=CATS.map(c=>`<button class="tab ${c===activeCat?"active":""}" data-cat="${c}">${c}</button>`).join("");
+  box.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{activeCat=b.dataset.cat; renderTabs(); renderMenu();});
+}
 
-  const tbody = document.getElementById("tbody");
-  tbody.innerHTML = rows.map(r => `<tr>
-    <td>${r.date}</td><td>${r.slot}</td><td>${r.day_type}</td>
-    <td>₹${r.price_inr}</td><td>${r.wait_mins}m</td><td>${r.footfall_passed}</td>
-    <td><strong>${r.dosas_sold}</strong></td><td>${r.weather}</td><td>${r.notes}</td>
-  </tr>`).join("");
+function renderMenu(){
+  const items=activeCat==="All"?MENU:MENU.filter(m=>m.cat===activeCat);
+  const box=document.getElementById("menu");
+  box.innerHTML=items.map(m=>`<div class="item ${selected.has(m.name)?"active":""}" data-name="${m.name}">
+    <div class="item-name">${m.name}</div>
+    <div class="item-meta">${m.cat} · ₹${m.price} (p: ₹${m.price-m.cost})</div>
+  </div>`).join("");
+  box.querySelectorAll(".item").forEach(el=>el.onclick=()=>{
+    const n=el.dataset.name; selected.has(n)?selected.delete(n):selected.add(n);
+    renderMenu(); update();
+  });
+  document.getElementById("selectedBar").innerHTML=[...selected].map(n=>`<span class="pill">${n}</span>`).join("");
+}
 
-  if (!rows.length) {
-    ["kpiConv","kpiWait","kpiModel"].forEach(id => document.getElementById(id).textContent = "—");
-    document.getElementById("kpiSold").textContent = "0";
-    document.getElementById("slotBars").innerHTML = '<span class="muted">Upload your real <code>data.csv</code> to see slot performance.</span>';
-    document.getElementById("coefBars").innerHTML = '<span class="muted">Needs at least 10 valid rows to fit the model.</span>';
-    document.getElementById("scatter").innerHTML = "";
-    document.getElementById("actions").innerHTML = '<li class="muted">Waiting for real CSV data.</li>';
-    return;
-  }
+function update(){
+  const rec={
+    temp:+document.getElementById("temp").value,
+    wait:+document.getElementById("wait").value,
+    clean:+document.getElementById("clean").value,
+    lux:+document.getElementById("lux").value,
+    beh:+document.getElementById("beh").value,
+    opinion:document.getElementById("opinion").value,
+  };
+  document.getElementById("vTemp").textContent=`${rec.temp}°C`;
+  document.getElementById("vWait").textContent=`${rec.wait} min`;
+  document.getElementById("vClean").textContent=rec.clean.toFixed(1);
+  document.getElementById("vLux").textContent=rec.lux.toFixed(1);
+  document.getElementById("vBeh").textContent=rec.beh.toFixed(1);
 
-  const totalSold = rows.reduce((s, r) => s + r.dosas_sold, 0);
-  const totalFoot = rows.reduce((s, r) => s + r.footfall_passed, 0);
-  const avgWait = rows.reduce((s, r) => s + r.wait_mins, 0) / rows.length;
-  const conv = totalFoot > 0 ? totalSold / totalFoot : 0;
+  const xr=feat(rec), xs=xr.map((v,j)=>(v-state.mu[j])/state.sd[j]);
+  const pLog=sig(state.log.w.reduce((s,wj,j)=>s+wj*xs[j],state.log.b));
+  const pNB=predNB(state.nb,rec);
+  const nn=state.Xs.map((row,i)=>({d:Math.sqrt(row.reduce((s,v,j)=>s+(j<5?1:0.25)*(v-xs[j])**2,0)),y:state.y[i],sp:state.sp[i],pr:state.pr[i]})).sort((a,b)=>a.d-b.d).slice(0,7);
+  const pKNN=nn.reduce((s,o)=>s+o.y,0)/nn.length;
+  const pEns=(pLog+pNB+pKNN)/3;
 
-  document.getElementById("kpiSold").textContent = totalSold;
-  document.getElementById("kpiConv").textContent = `${(conv * 100).toFixed(1)}%`;
-  document.getElementById("kpiWait").textContent = `${avgWait.toFixed(1)}m`;
+  const spR=Math.max(0,state.rSp.ym+state.rSp.w.reduce((s,wj,j)=>s+wj*xs[j],0));
+  const prR=Math.max(0,state.rPr.ym+state.rPr.w.reduce((s,wj,j)=>s+wj*xs[j],0));
+  const bSpend=MENU.filter(m=>selected.has(m.name)).reduce((s,m)=>s+m.price,0);
+  const bProf=MENU.filter(m=>selected.has(m.name)).reduce((s,m)=>s+(m.price-m.cost),0);
 
-  // Slot bars
-  const buckets = {};
-  rows.forEach(r => (buckets[r.slot] ||= []).push(r.dosas_sold));
-  const slots = Object.entries(buckets).map(([k, v]) => [k, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[1] - a[1]);
-  const maxSlot = Math.max(...slots.map(s => s[1]), 1);
-  document.getElementById("slotBars").innerHTML = slots.map(([k, v]) =>
-    `<div class="bar-row"><div class="bar-name">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${(v / maxSlot * 100).toFixed(1)}%"></div></div><div class="bar-num">${v.toFixed(1)}</div></div>`
+  const buy=pEns>=0.5, pct=Math.round(pEns*100), col=buy?"var(--green)":"var(--red)";
+  document.getElementById("verdictBox").className=`verdict ${buy?"buy":"skip"}`;
+  document.getElementById("verdictTitle").textContent=buy?"LIKELY TO BUY":"LIKELY TO WALK OUT";
+  document.getElementById("verdictSub").textContent=`Ensemble of Logistic, Naive Bayes & k-NN · Expected charge ₹${Math.round(spR)}`;
+  const ring=document.getElementById("probRing");
+  ring.textContent=`${pct}%`;
+  ring.style.background=`conic-gradient(${col} ${pct*3.6}deg, #1f2d26 0deg)`;
+  ring.style.boxShadow=`inset 0 0 0 8px #0c120f`;
+
+  document.getElementById("kSpend").textContent=`₹${Math.round(spR)}`;
+  document.getElementById("kProfit").textContent=`₹${Math.round(prR)}`;
+  document.getElementById("kBasket").textContent=`₹${bSpend} / ₹${bProf}`;
+  document.getElementById("basketMini").textContent=`${selected.size} item(s) · ₹${bSpend}`;
+
+  const algos=[
+    ["Logistic Regression",pLog,"var(--cyan)"],
+    ["Naive Bayes (BoW)",pNB,"var(--amber)"],
+    ["k-Nearest (k=7)",pKNN,"#a78bfa"],
+    ["Ensemble Mean",pEns,col],
+  ];
+  document.getElementById("algoBars").innerHTML=algos.map(([n,p,c])=>
+    `<div class="bar-row"><div class="bar-name">${n}</div><div class="bar-track"><div class="bar-fill" style="width:${(p*100).toFixed(1)}%;background:${c}"></div></div><div class="bar-num">${(p*100).toFixed(0)}%</div></div>`
   ).join("");
 
-  // Actions
-  const actions = [];
-  if (totalFoot > 0 && conv < thrConv) actions.push(`Low conversion (${(conv * 100).toFixed(1)}% < ${(thrConv * 100).toFixed(0)}%): Improve storefront visibility, aroma/display, or combo offer.`);
-  if (avgWait > thrWait) actions.push(`Long wait (${avgWait.toFixed(1)} > ${thrWait} min): Pre-heat tava and batch batter/chutney before peak slots.`);
-  if (slots.length >= 2) actions.push(`Strongest slot: <strong>${slots[0][0]}</strong> (${slots[0][1].toFixed(1)}/row). Weakest: <strong>${slots[slots.length - 1][0]}</strong> (${slots[slots.length - 1][1].toFixed(1)}/row) — test a slow-slot offer.`);
+  const ts=new Set(tokens(rec.opinion));
+  const matchedPos=POS.filter(w=>ts.has(w)), matchedNeg=NEG.filter(w=>ts.has(w));
+  const chips=[...matchedPos.map(w=>`<span class="tok pos">+ ${w}</span>`),...matchedNeg.map(w=>`<span class="tok neg">− ${w}</span>`)];
+  document.getElementById("tokenChips").innerHTML=chips.length?chips.join(""):`<span class="muted">Try: clean, tasty, spicy, crispy, luxury, ac, slow, dirty, rude, oily</span>`;
 
-  // Ridge regression
-  const feats = ["footfall_passed","wait_mins","price_inr","is_weekend","is_rain"];
-  if (rows.length >= 10) {
-    const model = fitRidge(rows, feats, lam);
-    if (model) {
-      document.getElementById("kpiModel").textContent = `${model.r2.toFixed(2)} / ${model.mae.toFixed(1)}`;
-      const items = Object.entries(model.coefs).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
-      const maxC = Math.max(...items.map(i => Math.abs(i[1])), 0.1);
-      document.getElementById("coefBars").innerHTML = items.map(([k, v]) =>
-        `<div class="bar-row"><div class="bar-name">${k}</div><div class="bar-track"><div class="bar-fill ${v >= 0 ? "pos" : "neg"}" style="width:${(Math.abs(v) / maxC * 100).toFixed(1)}%"></div></div><div class="bar-num">${v >= 0 ? "+" : ""}${v.toFixed(2)}</div></div>`
-      ).join("");
-      const ctrl = ["wait_mins","price_inr"].sort((a, b) => Math.abs(model.coefs[b]) - Math.abs(model.coefs[a]))[0];
-      if (Math.abs(model.coefs[ctrl]) > 0.1) actions.push(`Model flags <strong>${ctrl}</strong> as top controllable driver (${model.coefs[ctrl] >= 0 ? "+" : ""}${model.coefs[ctrl].toFixed(2)}). Test a small 3-day change and re-log.`);
-    }
-  } else {
-    document.getElementById("kpiModel").textContent = "n<10";
-    document.getElementById("coefBars").innerHTML = '<span class="muted">Needs at least 10 valid rows to fit the model.</span>';
-  }
-  document.getElementById("actions").innerHTML = (actions.length ? actions : ["No threshold flags triggered. Collect more rows or add taste/competition notes."]).map(a => `<li>${a}</li>`).join("");
-
-  // Scatter plot (footfall vs dosas_sold)
-  const svg = document.getElementById("scatter");
-  const W = 420, H = 220, pad = 28;
-  const maxX = Math.max(...rows.map(r => r.footfall_passed), 10);
-  const maxY = Math.max(...rows.map(r => r.dosas_sold), 5);
-  let out = `<line x1="${pad}" y1="${H-pad}" x2="${W-12}" y2="${H-pad}" stroke="#334155"/>`;
-  out += `<line x1="${pad}" y1="12" x2="${pad}" y2="${H-pad}" stroke="#334155"/>`;
-  out += `<text x="${W/2}" y="${H-6}" fill="#94a3b8" font-size="10" text-anchor="middle">Footfall Passed (max ${maxX})</text>`;
-  out += `<text x="10" y="${H/2}" fill="#94a3b8" font-size="10" transform="rotate(-90 10 ${H/2})" text-anchor="middle">Sold</text>`;
-  rows.forEach(r => {
-    const x = pad + (r.footfall_passed / maxX) * (W - pad - 18);
-    const y = (H - pad) - (r.dosas_sold / maxY) * (H - pad - 18);
-    const col = r.wait_mins > thrWait ? "#ef4444" : "#f59e0b";
-    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${col}" opacity="0.88"><title>${r.date} ${r.slot}: footfall ${r.footfall_passed}, sold ${r.dosas_sold}, wait ${r.wait_mins}m</title></circle>`;
-  });
-  svg.innerHTML = out;
+  document.getElementById("vecView").textContent=`[temp=${rec.temp}, clean=${rec.clean}, luxury=${rec.lux}, behavior=${rec.beh}, wait=${rec.wait}, bow_pos=${matchedPos.length}, bow_neg=${matchedNeg.length}, items=${selected.size}, bow_len=${VOCAB.length}]`;
 }
 
-function loadText(text, demo) {
-  isDemo = demo;
-  const res = parseCSV(text);
-  currentRows = res.rows;
-  currentSkipped = res.skipped;
-  render();
-}
+train(genSandbox(140));
+renderTabs();
+renderMenu();
+update();
 
-document.getElementById("fileInput").addEventListener("change", e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  const reader = new FileReader();
-  reader.onload = ev => loadText(ev.target.result, false);
-  reader.readAsText(f);
+document.getElementById("clearOrder").onclick=()=>{selected.clear(); renderMenu(); update();};
+["temp","wait","clean","lux","beh","opinion"].forEach(id=>document.getElementById(id).addEventListener("input",update));
+document.querySelectorAll(".presets .chip-btn").forEach(b=>b.onclick=()=>{
+  document.getElementById("opinion").value=b.dataset.op;
+  document.getElementById("clean").value=b.dataset.c;
+  document.getElementById("lux").value=b.dataset.l;
+  document.getElementById("beh").value=b.dataset.b;
+  document.getElementById("wait").value=b.dataset.w;
+  document.getElementById("temp").value=b.dataset.t;
+  update();
 });
-document.getElementById("demoBtn").addEventListener("click", () => loadText(DEMO_CSV, true));
-document.getElementById("clearBtn").addEventListener("click", () => { isDemo = false; currentRows = []; currentSkipped = []; render(); });
-["thrConv","thrWait","thrLam"].forEach(id => document.getElementById(id).addEventListener("input", render));
+
+document.getElementById("csvFile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    const lines=ev.target.result.replace(/^\uFEFF/,"").trim().split(/\r?\n/);
+    if(lines.length<11){alert("Need header + at least 10 valid rows to retrain.");return;}
+    const hdr=lines[0].split(",").map(s=>s.trim());
+    const parsed=[];
+    for(let i=1;i<lines.length;i++){
+      const c=lines[i].split(",").map(s=>s.trim()), o={}; hdr.forEach((h,idx)=>o[h]=c[idx]);
+      const sold=Number(o.dosas_sold??o.orders??o.bought??0), price=Number(o.price_inr??100), wait=Number(o.wait_mins??6);
+      if(!Number.isFinite(sold)||!Number.isFinite(price)||!Number.isFinite(wait)) continue;
+      parsed.push({
+        temp:Number(o.temp_c??29), clean:Number(o.cleanliness??3.5), lux:Number(o.luxury??3),
+        beh:Number(o.behavior??3.5), wait, opinion:o.notes||o.opinion||"",
+        bought:sold>0?1:0, spend:sold*price, profit:sold*price*0.58
+      });
+    }
+    if(parsed.length>=10){
+      train(parsed);
+      const b=document.getElementById("modeBadge");
+      b.textContent=`✅ REAL DATA (${parsed.length} rows)`;
+      b.classList.add("real");
+      update();
+    } else alert("Fewer than 10 valid rows found.");
+  };
+  rd.readAsText(f);
+});
 </script>
 </body>
 </html>

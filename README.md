@@ -1,49 +1,47 @@
-# Masala Dosa Shop — Sales & Footfall Diagnostic Tool
+# Pure Veg Indian Dhaba — Customer & Sales Diagnostic Tool
+
+**Live Demo:** [Open Interactive Studio](https://kanikagupta18silver-spec.github.io/Help/)
+
+> *Enable GitHub Pages once in repo **Settings → Pages → Deploy from branch (`main` / `master`, `/root`)** to activate the link above.*
 
 ## Problem & Person
-- **Shop:** [TODO: real shop name & area near home/college]
+- **Dhaba:** [TODO: real dhaba name & location near home/college]
 - **Person:** [TODO: real owner's name & role]
 - **Date collected:** [TODO: YYYY-MM-DD]
 - **Problem:** [TODO: 2–3 lines from your real observation & conversation]
 
 ## How to Run
-Requires Python 3 (no external packages needed):
 
+### 1. Interactive Web Studio (no install / no server)
+Double-click [index.html](index.html) (or open it in Chrome/Edge).
+- Filter the **30-item 100% pure veg menu** by category (`Snacks`, `Chinese`, `South Indian`, `North Indian`, `Rotis`, `Drinks`).
+- Adjust temperature, wait time, cleanliness, luxury, staff behavior, and type customer opinion text.
+- See live Buy/Walk-Out probability from **Logistic Regression, Naive Bayes (BoW), k-NN (k=7)**, plus **Ridge** predicted charge & profit.
+- Click **Upload real data.csv** to retrain on your real collected rows.
+
+### 2. CLI Prototype (Python 3, zero dependencies)
+```powershell
+python ml_pipeline.py --list-menu
+python ml_pipeline.py --demo --temp 29 --clean 4.2 --luxury 3.5 --behavior 4.3 --wait 6 --opinion "clean tasty spicy friendly quick" --order "Chole Bhature" "Paneer Momos" "Sweet Lassi"
+```
+
+### 3. Real CSV Analyzer (`analyze.py`)
 ```powershell
 python analyze.py
 ```
 
-You can also pass a different CSV file:
-
-```powershell
-python analyze.py path\to\other.csv
-```
-
-Or open [index.html](index.html) in a browser and upload `data.csv` for an interactive dashboard (works offline, no server required).
-
-## Input Format (`data.csv`)
+## Real Data Format (`data.csv`)
 Columns:
 `date,slot,day_type,price_inr,wait_mins,footfall_passed,dosas_sold,weather,notes`
 
-- `slot`: e.g. `morning`, `lunch`, `evening`, `night` (or 15-min window)
-- `day_type`: `weekday` or `weekend`
-- `weather`: `clear`, `cloudy`, `rain`, etc.
-
-Collect **at least 20 real rows** yourself. Malformed rows (missing numbers, negative values, `dosas_sold > footfall_passed`) are skipped and reported cleanly.
-
-## Adjustable Thresholds (in `analyze.py`)
-- `LOW_CONVERSION_THRESHOLD = 0.08`
-- `LONG_WAIT_THRESHOLD_MINS = 8.0`
-- `MIN_ROWS_FOR_MODEL = 10`
-- `RIDGE_LAMBDA = 1.0`
+> Note: `ml_pipeline.py --demo` and the initial browser state use clearly labeled **SIMULATED SANDBOX** data only. Collect **20+ real rows** into `data.csv` before submitting.
 
 ## Output
-[TODO: paste the real terminal output after filling `data.csv`]
+[TODO: paste real output from `python analyze.py`]
 
 ## Demo Video
-[TODO: link to 3-minute screen recording running `python analyze.py`]
+[TODO: link to 3-minute screen recording]
 
-## What This Tool Gets Wrong (Limitations)
-- Small datasets (20–30 rows) can overfit; in-sample `R²` is only a rough guide.
-- Does not measure food taste, batter freshness, nearby competition, or word of mouth unless captured in `notes`.
-- Linear regression cannot detect curved effects (e.g., price drop helps only up to a point).
+## Limitations
+- Small real datasets (20–30 rows) can overfit.
+- BoW only matches known words in the fixed vocabulary (no sarcasm or negations like `"not clean"`).
