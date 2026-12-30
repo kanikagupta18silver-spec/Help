@@ -1,8 +1,9 @@
 # Pure Veg Indian Dhaba — Customer & Sales Diagnostic Tool
 
-**Live Demo:** [Open Interactive Studio](https://kanikagupta18silver-spec.github.io/Help/)
-
-> *Enable GitHub Pages once in repo **Settings → Pages → Deploy from branch (`main` / `master`, `/root`)** to activate the link above.*
+**Live Demo Options:**
+- **Streamlit Cloud (Recommended):** Deploy `app.py` at [share.streamlit.io](https://share.streamlit.io) from repo `kanikagupta18silver-spec/Help`, branch `main`, main file `app.py`.
+- **Run Streamlit locally:** `streamlit run app.py`
+- **GitHub Pages (`index.html`):** [Open Static Studio](https://kanikagupta18silver-spec.github.io/Help/) *(requires enabling **Settings → Pages → Deploy from branch → `main` / `(root)` → Save** once to avoid 404).*
 
 ## Problem & Person
 - **Dhaba:** [TODO: real dhaba name & location near home/college]
