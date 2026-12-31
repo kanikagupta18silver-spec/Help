@@ -4,7 +4,7 @@ A lightweight, offline-first customer-conversion, charge, and profit diagnostic 
 
 ## Live Demo & Video
 - **Interactive Studio (Streamlit):** [https://hnrtuewmktt8byuyqbcxx7.streamlit.app/](https://hnrtuewmktt8byuyqbcxx7.streamlit.app/)
-- **3-Minute Demo Video:** [Watch Demo Video](2027-01-01%2001-15-44.mp4) (`2027-01-01 01-15-44.mp4`)
+- **3-Minute Demo Video:** [Watch Demo Video on Google Drive](https://drive.google.com/file/d/1RThDBeH86ZLdD4kCdSY_Itvjg-HuAxK7/view?usp=sharing) *(local copy: `2027-01-01 01-15-44.mp4`)*
 
 ## Place, Person & Date
 - **Dhaba:** New Chacha Dhaba (Local Pure-Veg Indian Dhaba)
