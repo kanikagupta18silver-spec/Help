@@ -4,7 +4,7 @@ A lightweight, offline-first customer-conversion, charge, and profit diagnostic 
 
 ## Live Demo & Video
 - **Interactive Studio (Streamlit):** [https://hnrtuewmktt8byuyqbcxx7.streamlit.app/](https://hnrtuewmktt8byuyqbcxx7.streamlit.app/)
-- **3-Minute Demo Video:** `[ADD_DEMO_VIDEO_LINK_HERE]` *(upload screen recording and paste link here)*
+- **3-Minute Demo Video:** [Watch Demo Video](2027-01-01%2001-15-44.mp4) (`2027-01-01 01-15-44.mp4`)
 
 ## Place, Person & Date
 - **Dhaba:** New Chacha Dhaba (Local Pure-Veg Indian Dhaba)
@@ -56,6 +56,7 @@ help/
 ├── reflection.md                                  # Written reflection
 ├── Dhaba front view  2026-12-30 at 1.34 PM.jpeg   # Fieldwork photo 1 (front view)
 ├── Inside view  2026-12-30 at 1.34 PM.jpeg        # Fieldwork photo 2 (menu board / inside)
+├── 2027-01-01 01-15-44.mp4                        # Screen-recorded demo video
 └── ai-chats/                                      # Exported AI chat PDFs
     ├── NLP Model Guidance.pdf
     └── Reliable Dhaba ML Model.pdf
